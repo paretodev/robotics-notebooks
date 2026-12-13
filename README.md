@@ -1,32 +1,43 @@
-# Robot motion and contact force
+# Linear algebra for robot control
 
-**Seokhee Han** · [Arm kinematics](01-jacobian.ipynb) · [Force feedback](02-contact-force.ipynb)
+**Seokhee Han** · [01 Arm motion](01-jacobian.ipynb) · [02 Force feedback](02-contact-force.ipynb) · [03 Null space](03-null-space.ipynb)
 
-I created these exercises for a linear algebra study group I organize. I wanted us to predict what a robot would do before running the code. Would the nozzle stay level? Would a pad press harder or pull away? Both experiments use numerical models in Python.
+I organize a linear algebra study group. Each exercise starts with a question you can explore by picturing a robot at work. Will a glue nozzle dip? Can a sanding pad report the right force while pressing too lightly? The first two notebooks extend those exercises. The third follows up on our discussion of how much freedom a robot has when its tool must stay in place.
 
-![A 100 ms command interval reduces the final nozzle drop from 8.09 to 0.81 mm compared with 1 s. Projecting force onto the normal produces 9.996 N compared with 4.558 N using magnitude.](results.png)
+## [Can the elbow move while the tip stays on a mark?](03-null-space.ipynb)
 
-## [01 · Why does the nozzle drift?](01-jacobian.ipynb)
+Try keeping a fingertip on the wall and moving your elbow. Now add a constraint. Can you keep your finger pointing in the same direction, too?
 
-A two-joint arm starts a horizontal seam at 40 mm/s. Halfway along it, reusing the initial joint speeds would move the tip **7.99 mm/s downward**. Recomputing the speeds from the current Jacobian cancels that instantaneous vertical motion.
+![Three-link arm changing posture beside a post. Clearance grows from 34.5 to 70.9 mm over one simulated second.](clearance.png)
 
-How much does the tip drop between updates? Over a 10 s stroke, reducing the interval from 1 s to 100 ms cuts the final drop from **8.09 mm to 0.81 mm**. I checked the Jacobian with finite differences and the fixed command against a circular arc.
+In this planar model, three joints give the arm one free direction when only the tip’s two coordinates are fixed. Projecting the elbow command into the Jacobian’s null space and correcting drift **more than doubles clearance** in one second. With 10 ms updates, peak sampled tip error stays below 0.01 mm.
 
-## [02 · How can a 10 N reading hide a 4.56 N contact force?](02-contact-force.ipynb)
+**What the plot leaves out.** The tool turns 9.5°. Constraining its direction as well removes the last free motion at the starting pose. Even with direction free, a hypothetical shoulder limit would rule out the trajectory after 0.53 s.
 
-With a 9 N sideways load, a controller using total force reads 10.09 N after 12 s. The surface receives only **4.56 N** of normal force. Projecting the same kind of signal onto the surface normal brings that force to **9.996 N**.
+[Open the experiment](03-null-space.ipynb) to compare three controllers, test five update intervals and check the Jacobian against finite differences.
 
-That correction depends on knowing the surface direction. A 5° error toward the sideways load reduces the steady normal force to **9.25 N**. I checked the predicted bias across 21 angles and three signed loads.
+## Two study group exercises
 
-## Reproduce the results
+| Question | What changes in the simulation? | Result |
+| --- | --- | --- |
+| [01 · Why does the nozzle drift?](01-jacobian.ipynb) | Recompute joint speeds every 100 ms instead of once per second during a 10 s stroke. | The final drop falls from **8.09 to 0.81 mm**. |
+| [02 · How hard is the pad pressing?](02-contact-force.ipynb) | Use the force component perpendicular to the surface in place of the total magnitude. | With a 9 N sideways load, normal force at 12 s rises from **4.558 to 9.996 N**. |
 
-Each notebook includes the derivation, runnable code, plots and numerical checks. GitHub displays the saved outputs. To run locally, download the repository and run these commands in its folder with Python 3.12 in a virtual environment.
+![Simulated nozzle drift by command interval and pad force under two feedback rules.](results.png)
+
+The first notebook checks the path against a circular arc. The second asks what happens when the controller estimates the surface direction incorrectly. A 5° tilt toward the sideways load leaves **9.25 N** of steady normal force even when the controller reports 10 N.
+
+## Run the notebooks
+
+GitHub shows the saved plots, calculations and checks. All three examples use idealized simulations with synthetic inputs. No hardware or external datasets are required.
+
+Download this repository and run the following in its folder with Python 3.12 in a virtual environment.
 
 ```sh
 python -m pip install numpy matplotlib jupyterlab
 python -m jupyter lab
 ```
 
-Open either notebook and select **Restart Kernel and Run All Cells**. No external data is needed.
+Open any notebook and select **Restart Kernel and Run All Cells**. Each one runs independently.
 
-The English notebooks extend the group exercises with a command interval sweep, a surface angle sensitivity test and independent checks. All reported values come from simulations. Neither model includes hardware measurements.
+The English adaptations, simulation extensions and numerical checks were developed with AI assistance.
