@@ -1,36 +1,32 @@
 # Robot motion and contact force
 
-Two short Python notebooks from a linear algebra study group. Both start with a control decision that sounds reasonable, then change one assumption and measure what happens. Each notebook includes its plots, numerical checks and a small experiment to try.
+**Seokhee Han** · [Arm kinematics](01-jacobian.ipynb) · [Force feedback](02-contact-force.ipynb)
 
-## [01  ·  Can a glue nozzle keep moving level?](01-jacobian.ipynb)
+I created these exercises for a linear algebra study group I organize. I wanted us to predict what a robot would do before running the code. Would the nozzle stay level? Would a pad press harder or pull away? Both experiments use numerical models in Python.
 
-A two-joint arm needs to move a nozzle left at **40 mm/s**. The joint speeds that work at pose A would send the nozzle **7.99 mm/s downward** at pose B. Recomputing the speeds with the new Jacobian brings vertical velocity back to zero within numerical precision.
+![A 100 ms command interval reduces the final nozzle drop from 8.09 to 0.81 mm compared with 1 s. Projecting force onto the normal produces 9.996 N compared with 4.558 N using magnitude.](results.png)
 
-The notebook checks the Jacobian against finite differences of the tip position. It compares three instantaneous velocities at fixed poses.
+## [01 · Why does the nozzle drift?](01-jacobian.ipynb)
 
-## [02  ·  Which force should a sanding robot control?](02-contact-force.ipynb)
+A two-joint arm starts a horizontal seam at 40 mm/s. Halfway along it, reusing the initial joint speeds would move the tip **7.99 mm/s downward**. Recomputing the speeds from the current Jacobian cancels that instantaneous vertical motion.
 
-A pad should press against a surface with **10 N** of force. A sideways load changes what a force sensor measures. Holding the pad model and controller gain fixed, the notebook compares two ways to interpret the same kind of measurement.
+How much does the tip drop between updates? Over a 10 s stroke, reducing the interval from 1 s to 100 ms cuts the final drop from **8.09 mm to 0.81 mm**. I checked the Jacobian with finite differences and the fixed command against a circular arc.
 
-| Feedback signal | Normal force after 12 s | Predicted steady state |
-| --- | ---: | ---: |
-| Projection onto the surface normal | 9.996 N | 10.000 N |
-| Magnitude of the force vector | 4.558 N | 4.359 N |
+## [02 · How can a 10 N reading hide a 4.56 N contact force?](02-contact-force.ipynb)
 
-Removing the sideways load makes the two curves coincide. The notebook checks this prediction and tests what happens when the load reverses.
+With a 9 N sideways load, a controller using total force reads 10.09 N after 12 s. The surface receives only **4.56 N** of normal force. Projecting the same kind of signal onto the surface normal brings that force to **9.996 N**.
 
-## Run the examples
+That correction depends on knowing the surface direction. A 5° error toward the sideways load reduces the steady normal force to **9.25 N**. I checked the predicted bias across 21 angles and three signed loads.
 
-Open either notebook on GitHub to read the saved results. To rerun the examples locally, install the packages in a Python environment and open JupyterLab.
+## Reproduce the results
+
+Each notebook includes the derivation, runnable code, plots and numerical checks. GitHub displays the saved outputs. To run locally, download the repository and run these commands in its folder with Python 3.12 in a virtual environment.
 
 ```sh
 python -m pip install numpy matplotlib jupyterlab
 python -m jupyter lab
 ```
 
-Select **Restart Kernel and Run All Cells**. Each notebook runs independently and uses no external data.
+Open either notebook and select **Restart Kernel and Run All Cells**. No external data is needed.
 
-## Scope
-
-These are English adaptations of study exercises. The plots come from numerical models. No physical robot or sensor measurements were used. The notebooks include additional verification checks for this edition.
-
+The English notebooks extend the group exercises with a command interval sweep, a surface angle sensitivity test and independent checks. All reported values come from simulations. Neither model includes hardware measurements.
