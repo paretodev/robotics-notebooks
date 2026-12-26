@@ -39,5 +39,3 @@ python -m jupyter lab
 ```
 
 Open any notebook and select **Restart Kernel and Run All Cells**. Each one runs independently.
-
-The English adaptations, simulation extensions and numerical checks were developed with AI assistance.
